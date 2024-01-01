@@ -21,10 +21,12 @@ class Game:
                 self.platforms.append([self.last_point, (mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1])])
                 self.last_point = mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1]
 
-    def render(self):
-        self._render_platforms()
+    def render(self, mouse_pos):
+        self._render_platforms(mouse_pos)
 
-    def _render_platforms(self):
+    def _render_platforms(self, mouse_pos):
+        pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0] - self.scroll[0], self.last_point[1] - self.scroll[1]], mouse_pos, PLATFORM_GUIDE_WIDTH)
+
         for platform in self.platforms:
             start = [platform[0][0] - self.scroll[0], platform[0][1] - self.scroll[1]]
             end = [platform[1][0] - self.scroll[0], platform[1][1] - self.scroll[1]]

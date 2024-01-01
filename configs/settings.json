@@ -20,7 +20,11 @@
     },
     "platform": {
       "color": "#FFFFFF",
-      "width": 1
+      "width": 1,
+      "guide": {
+        "color": "#787878",
+        "width": 1
+      }
     }
   }
 }
