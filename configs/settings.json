@@ -1,0 +1,26 @@
+{
+  "size": {
+    "window": {
+      "width": 860,
+      "height": 600
+    },
+    "display": {
+      "width": 430,
+      "height": 300
+    }
+  },
+  "game": {
+    "engine": {
+      "fps": 60
+    },
+    "doodad": {
+      "background": {
+        "color": "#000000"
+      }
+    },
+    "platform": {
+      "color": "#FFFFFF",
+      "width": 1
+    }
+  }
+}
