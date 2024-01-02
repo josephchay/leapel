@@ -18,7 +18,7 @@
     },
     "doodad": {
       "background": {
-        "color": "#000000"
+        "color": "#0D1421"
       }
     },
     "platform": {
@@ -31,7 +31,7 @@
     },
     "meteor": {
       "color": "#59D2FF",
-      "speed": 3.5,
+      "speed": 1.5,
       "bounce": 6
     }
   }

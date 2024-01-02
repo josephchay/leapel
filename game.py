@@ -9,6 +9,7 @@ from core import Particle, ParticleGroup
 from core.locals import *
 from scripts.configs import *
 import scripts.lines as lines
+import scripts.angles as angles
 from entities import *
 
 
@@ -54,7 +55,7 @@ class Game:
             pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
 
     def _render_particles(self):
-        self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.05, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
+        self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.1, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
         platform_locations = self.platforms.check_sides(self.meteor.pos)
 
         start_pos = self.meteor.pos.copy()
@@ -70,8 +71,9 @@ class Game:
                     if lines.intersect([start_pos, self.meteor.pos], self.platforms[i]):
                         angle = math.atan2(self.platforms[i][1][1] - self.platforms[i][0][1], self.platforms[i][1][0] - self.platforms[i][0][0])
                         normal = angle - math.pi * 0.5
-                        self.meteor.velocity[0] = math.cos(normal) * self.meteor.bounce
-                        self.meteor.velocity[1] = math.sin(normal) * self.meteor.bounce
+                        bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(self.meteor.velocity[1], self.meteor.velocity[0])), math.degrees(normal)) % 360)
+                        self.meteor.velocity[0] = math.cos(bounce_angle) * -self.meteor.bounce
+                        self.meteor.velocity[1] = math.sin(bounce_angle) * -self.meteor.bounce
 
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
             alive = particle.update(1)
