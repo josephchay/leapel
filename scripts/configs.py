@@ -1,5 +1,7 @@
 import json
 
+from core.utils.helpers import tone_color, hex2rgb
+
 with open('configs/settings.json') as f:
     settings = json.load(f)
 
@@ -18,5 +20,6 @@ PLATFORM_WIDTH = settings['game']['platform']['width']
 PLATFORM_GUIDE_COLOR = settings['game']['platform']['guide']['color']
 PLATFORM_GUIDE_WIDTH = settings['game']['platform']['guide']['width']
 METEOR_COLOR = settings['game']['meteor']['color']
+METEOR_TRAIL_COLOR = tone_color(METEOR_COLOR, -60)
 METEOR_SPEED = settings['game']['meteor']['speed']
 METEOR_BOUNCE = settings['game']['meteor']['bounce']

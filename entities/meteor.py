@@ -7,3 +7,5 @@ class Meteor:
         self.speed = speed
         self.bounce = bounce
         self.velocity = list(velocity)
+
+        self.points_traveled = []

@@ -31,8 +31,8 @@
     },
     "meteor": {
       "color": "#59D2FF",
-      "speed": 1.5,
-      "bounce": 6
+      "speed": 1,
+      "bounce": 3
     }
   }
 }

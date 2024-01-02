@@ -7,6 +7,7 @@ from pygame.locals import *
 
 from core import Particle, ParticleGroup
 from core.locals import *
+from core.utils.helpers import normalize, euclid_dist
 from scripts.configs import *
 import scripts.lines as lines
 import scripts.angles as angles
@@ -43,11 +44,18 @@ class Game:
                 self.last_point = pos
 
     def render(self, mouse_pos):
+        if self.meteor.pos[1] - DISPLAY_SIZE[1] / 2 < self.scroll[1]:
+            self.scroll[1] += (self.meteor.pos[1] - DISPLAY_SIZE[1] / 2 - self.scroll[1]) / 10
+
         self._render_platforms(mouse_pos)
         self._render_particles()
 
     def _render_platforms(self, mouse_pos):
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0] - self.scroll[0], self.last_point[1] - self.scroll[1]], mouse_pos, PLATFORM_GUIDE_WIDTH)
+
+        if len(self.meteor.points_traveled) > 2:
+            points_traveled = [[v[0], v[1] - self.scroll[1]] for v in self.meteor.points_traveled]
+            pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, points_traveled)
 
         for platform in self.platforms:
             start = [platform[0][0] - self.scroll[0], platform[0][1] - self.scroll[1]]
@@ -60,9 +68,12 @@ class Game:
 
         start_pos = self.meteor.pos.copy()
 
-        self.meteor.velocity[1] = min(self.meteor.speed, self.meteor.velocity[1] + 0.1)
+        self.meteor.velocity[1] = min(self.meteor.speed, self.meteor.velocity[1] + 0.05)
         self.meteor.pos[0] += self.meteor.velocity[0]
         self.meteor.pos[1] += self.meteor.velocity[1]
+        self.meteor.velocity[1] = normalize(self.meteor.velocity[1], 0.02)
+
+        self.meteor.points_traveled.append(self.meteor.pos.copy())
 
         platform_locations_post = self.platforms.check_sides(self.meteor.pos)
         for i, side in enumerate(platform_locations):
@@ -71,9 +82,10 @@ class Game:
                     if lines.intersect([start_pos, self.meteor.pos], self.platforms[i]):
                         angle = math.atan2(self.platforms[i][1][1] - self.platforms[i][0][1], self.platforms[i][1][0] - self.platforms[i][0][0])
                         normal = angle - math.pi * 0.5
-                        bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(self.meteor.velocity[1], self.meteor.velocity[0])), math.degrees(normal)) % 360)
-                        self.meteor.velocity[0] = math.cos(bounce_angle) * -self.meteor.bounce
-                        self.meteor.velocity[1] = math.sin(bounce_angle) * -self.meteor.bounce
+                        bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(-self.meteor.velocity[1], -self.meteor.velocity[0])), math.degrees(normal)) % 360)
+                        self.meteor.velocity[0] = math.cos(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
+                        self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
+                        self.meteor.velocity[1] -= 2
 
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
             alive = particle.update(1)
