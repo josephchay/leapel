@@ -1,0 +1,26 @@
+SORT_NONE = 100
+SORT_NATURAL = 101  # used for lexicographically / ASCII ordered numbers
+
+GFX_GRAB_DICT = 1000
+GFX_GRAB_LIST = 1001
+GFX_GRAB_SINGLE = 1002
+GFX_GRAB_GROUP_DICT = 2000
+GFX_GRAB_GROUP_LIST = 2001
+GFX_GRAB_GROUP_LIST_KEYED = 2011  # dict of list keyed by group name
+GFX_GRAB_GROUP_SINGLE = 2002
+
+# no functions
+# no classes
+
+
+__all__ = [
+    "SORT_NONE",
+    "SORT_NATURAL",
+    "GFX_GRAB_DICT",
+    "GFX_GRAB_LIST",
+    "GFX_GRAB_SINGLE",
+    "GFX_GRAB_GROUP_DICT",
+    "GFX_GRAB_GROUP_LIST",
+    "GFX_GRAB_GROUP_LIST_KEYED",
+    "GFX_GRAB_GROUP_SINGLE",
+]

@@ -11,3 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Platform line rendering
 - Platform guide rendering
 - Asset files
+
+- Core functionalities
+- Meteor particle system
+- Meteor propel on platform hit

@@ -1,28 +1,48 @@
+import math
+import os
+import random
+
 import pygame
 from pygame.locals import *
 
+from core import Particle, ParticleGroup
+from core.locals import *
 from scripts.configs import *
+from entities import *
 
 
 class Game:
     def __init__(self, main):
         self.display = main.display
-
-        # line platform
-        self.platforms = []
-        self.last_point = [self.display.get_width() // 2, self.display.get_height()]
+        self.fx = main.fx
 
         # camera
         self.scroll = [0, 0]
 
+        # line platform
+        self.platforms = PlatformGroup([Platform([[0, self.display.get_height() - 1], [self.display.get_width(), self.display.get_height() - 1]], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        self.last_point = [self.display.get_width() // 2, self.display.get_height()]
+
+        # particles
+        self.fx['gfx'].loaddir('particles', colorkey=ASSETS_PARTICLE_COLORKEY, sort=SORT_NATURAL)
+        self.particle_imgs = self.fx['gfx'].get_group('particles', grab=GFX_GRAB_GROUP_LIST_KEYED)
+
+        # meteor
+        self.meteor = Meteor([self.display.get_width() // 2, self.display.get_height() // 2], METEOR_SPEED, METEOR_BOUNCE)
+        self.meteor_particles = ParticleGroup(self.particle_imgs['particles'])
+
     def handle_events(self, event, mouse_pos):
         if event.type == MOUSEBUTTONDOWN:
             if event.button == 1:
-                self.platforms.append([self.last_point, (mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1])])
-                self.last_point = mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1]
+                pos = [mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1]]
+                line = [self.last_point, pos]
+                line.sort()
+                self.platforms.add(Platform(line, PLATFORM_COLOR, PLATFORM_WIDTH))
+                self.last_point = pos
 
     def render(self, mouse_pos):
         self._render_platforms(mouse_pos)
+        self._render_particles()
 
     def _render_platforms(self, mouse_pos):
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0] - self.scroll[0], self.last_point[1] - self.scroll[1]], mouse_pos, PLATFORM_GUIDE_WIDTH)
@@ -31,3 +51,27 @@ class Game:
             start = [platform[0][0] - self.scroll[0], platform[0][1] - self.scroll[1]]
             end = [platform[1][0] - self.scroll[0], platform[1][1] - self.scroll[1]]
             pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
+
+    def _render_particles(self):
+        self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.05, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
+        line_locations = self.platforms.check_sides(self.meteor.pos)
+
+        self.meteor.velocity[1] = min(self.meteor.speed, self.meteor.velocity[1] + 0.1)
+        self.meteor.pos[0] += self.meteor.velocity[0]
+        self.meteor.pos[1] += self.meteor.velocity[1]
+
+        line_locations_post = self.platforms.check_sides(self.meteor.pos)
+        for i, side in enumerate(line_locations):
+            if self.platforms.sign(side) != self.platforms.sign(line_locations_post[i]):
+                if self.platforms.sign(side) == -1:
+                    angle = math.atan2(self.platforms[i][1][1] - self.platforms[i][0][1], self.platforms[i][1][0] - self.platforms[i][0][0])
+                    normal = angle - math.pi * 0.5
+                    self.meteor.velocity[0] = math.cos(normal) * self.meteor.bounce
+                    self.meteor.velocity[1] = math.sin(normal) * self.meteor.bounce
+
+        for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
+            alive = particle.update(1)
+            if not alive:
+                self.meteor_particles.pop(i)
+            else:
+                particle.draw(self.display, self.scroll)

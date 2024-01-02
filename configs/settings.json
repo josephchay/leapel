@@ -1,13 +1,16 @@
 {
   "size": {
     "window": {
-      "width": 860,
-      "height": 600
+      "width": 600,
+      "height": 860
     },
     "display": {
-      "width": 430,
-      "height": 300
+      "width": 300,
+      "height": 430
     }
+  },
+  "assets": {
+    "path": "assets/images/"
   },
   "game": {
     "engine": {
@@ -25,6 +28,11 @@
         "color": "#787878",
         "width": 1
       }
+    },
+    "meteor": {
+      "color": "#59D2FF",
+      "speed": 3.5,
+      "bounce": 6
     }
   }
 }

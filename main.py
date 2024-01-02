@@ -4,6 +4,7 @@ from pygame.locals import *
 
 from scripts.configs import *
 from game import Game
+from core.effects import FXManager
 
 
 class Main:
@@ -12,8 +13,10 @@ class Main:
         pygame.display.set_caption('Leapel')
 
         self.clock = pygame.time.Clock()
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT), 0, 32)
-        self.display = pygame.Surface((WINDOW_WIDTH / RENDER_SCALE_WIDTH, WINDOW_HEIGHT / RENDER_SCALE_HEIGHT))
+        self.screen = pygame.display.set_mode(WINDOW_SIZE, 0, 32)
+        self.display = pygame.Surface(DISPLAY_SIZE)
+
+        self.fx = FXManager(self, ASSETS_BASE_PATH)
 
         self.game = Game(self)
 
@@ -38,7 +41,7 @@ class Main:
 
     def mouse_pos(self):
         pos = pygame.mouse.get_pos()
-        return pos[0] // RENDER_SCALE_WIDTH, pos[1] // RENDER_SCALE_HEIGHT
+        return pos[0] // RENDER_SCALE_SIZE[0], pos[1] // RENDER_SCALE_SIZE[1]
 
 
 if __name__ == '__main__':
