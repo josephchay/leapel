@@ -8,6 +8,7 @@ from pygame.locals import *
 from core import Particle, ParticleGroup
 from core.locals import *
 from scripts.configs import *
+import scripts.lines as lines
 from entities import *
 
 
@@ -54,20 +55,23 @@ class Game:
 
     def _render_particles(self):
         self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.05, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
-        line_locations = self.platforms.check_sides(self.meteor.pos)
+        platform_locations = self.platforms.check_sides(self.meteor.pos)
+
+        start_pos = self.meteor.pos.copy()
 
         self.meteor.velocity[1] = min(self.meteor.speed, self.meteor.velocity[1] + 0.1)
         self.meteor.pos[0] += self.meteor.velocity[0]
         self.meteor.pos[1] += self.meteor.velocity[1]
 
-        line_locations_post = self.platforms.check_sides(self.meteor.pos)
-        for i, side in enumerate(line_locations):
-            if self.platforms.sign(side) != self.platforms.sign(line_locations_post[i]):
+        platform_locations_post = self.platforms.check_sides(self.meteor.pos)
+        for i, side in enumerate(platform_locations):
+            if self.platforms.sign(side) != self.platforms.sign(platform_locations_post[i]):
                 if self.platforms.sign(side) == -1:
-                    angle = math.atan2(self.platforms[i][1][1] - self.platforms[i][0][1], self.platforms[i][1][0] - self.platforms[i][0][0])
-                    normal = angle - math.pi * 0.5
-                    self.meteor.velocity[0] = math.cos(normal) * self.meteor.bounce
-                    self.meteor.velocity[1] = math.sin(normal) * self.meteor.bounce
+                    if lines.intersect([start_pos, self.meteor.pos], self.platforms[i]):
+                        angle = math.atan2(self.platforms[i][1][1] - self.platforms[i][0][1], self.platforms[i][1][0] - self.platforms[i][0][0])
+                        normal = angle - math.pi * 0.5
+                        self.meteor.velocity[0] = math.cos(normal) * self.meteor.bounce
+                        self.meteor.velocity[1] = math.sin(normal) * self.meteor.bounce
 
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
             alive = particle.update(1)

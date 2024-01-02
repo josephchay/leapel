@@ -15,3 +15,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Core functionalities
 - Meteor particle system
 - Meteor propel on platform hit
+
+- Platform line intersection
