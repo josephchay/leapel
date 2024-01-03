@@ -12,6 +12,9 @@
   "assets": {
     "path": "assets/images/"
   },
+  "font": {
+    "color": "#FFFFFF"
+  },
   "game": {
     "engine": {
       "fps": 60

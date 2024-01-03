@@ -5,7 +5,7 @@ import random
 import pygame
 from pygame.locals import *
 
-from core import Particle, ParticleGroup
+from core import Particle, ParticleGroup, Font
 from core.locals import *
 from core.utils.helpers import normalize, euclid_dist
 from scripts.configs import *
@@ -34,6 +34,10 @@ class Game:
         self.meteor = Meteor([self.display.get_width() // 2, self.display.get_height() // 2], METEOR_SPEED, METEOR_BOUNCE)
         self.meteor_particles = ParticleGroup(self.particle_imgs['particles'])
 
+        # score
+        self.score = 0
+        self.font = Font(ASSETS_BASE_PATH + 'fonts/font.png', FONT_COLOR)
+
     def handle_events(self, event, mouse_pos):
         if event.type == MOUSEBUTTONDOWN:
             if event.button == 1:
@@ -49,6 +53,8 @@ class Game:
 
         self._render_platforms(mouse_pos)
         self._render_particles()
+        self.score = max(self.score, -(self.meteor.pos[1] - DISPLAY_SIZE[1] // 2))
+        self.font.render(self.display, 'Score: ' + str(int(self.score)), (10, 10))
 
     def _render_platforms(self, mouse_pos):
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0] - self.scroll[0], self.last_point[1] - self.scroll[1]], mouse_pos, PLATFORM_GUIDE_WIDTH)
