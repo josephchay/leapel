@@ -63,7 +63,7 @@ class Game:
         self._render_platforms(mouse_pos)
 
         self.score = max(self.score, -(self.meteor.pos[1] - DISPLAY_SIZE[1] // 2))
-        self.font.render(self.gui_display, 'Score: ' + str(int(self.score)), (10, 10))
+        self.font.render(self.gui_display, str(int(self.score)), (10, 10))
 
     def _render_platforms(self, mouse_pos):
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.scroll[1]], mouse_pos)
@@ -79,6 +79,11 @@ class Game:
             pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
 
     def _render_meteor(self):
+<<<<<<< Updated upstream
+=======
+        self._render_sparks(self.meteor_sparks, PLATFORM_COLOR)
+
+>>>>>>> Stashed changes
         self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.1, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
         platform_locations = self.platforms.check_sides(self.meteor.pos)
 
@@ -103,6 +108,13 @@ class Game:
                         self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
                         self.meteor.velocity[1] -= 2
 
+<<<<<<< Updated upstream
+=======
+                        for j in range(random.randint(4, 6)):
+                            spark_angle = math.degrees(normal) + random.randint(0, 180) - 90
+                            self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 3 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 3 * random.randint(5, 10) / 10))
+
+>>>>>>> Stashed changes
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
             alive = particle.update(1)
             if not alive:
@@ -153,6 +165,16 @@ class Game:
                     else:
                         self.meteor.velocity[0] -= METEOR_KNOCKSIDE_SPEED
 
+<<<<<<< Updated upstream
+=======
+                    # effect when laser hits meteor
+                    for j in range(30):
+                        self.laser_sparks.add(Spark(self.meteor.pos, random.randint(0, 359), random.randint(7, 10) / 10 * 3, 9 * random.randint(5, 10) / 10, LASER_COLOR))
+                        a = random.randint(0, 359)
+                        s = random.randint(20, 50) / 10
+                        particle_vel = [math.cos(math.radians(a)) * s, math.sin(math.radians(a)) * s]
+                        self.laser_particles.add(Particle(self.laser_particles, self.meteor.pos, particle_vel, 0.1, random.randint(0, 20) / 10, LASER_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
+>>>>>>> Stashed changes
                 for j in range(300):
                     particle_pos = [0, 0]
                     if random.randint(1, 2) == 1:

@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - laser beam and its effects
 
+- Scriptscene for arena display
+
 ### Changed
 - Meteor propelling logic calculation
 - Meteor particle decay
@@ -33,3 +35,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Ensured all config colors are in rgb format
 - Background "reflection" illusion
+
+- Screen sizing

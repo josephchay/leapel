@@ -1,12 +1,18 @@
 {
   "size": {
     "window": {
-      "width": 600,
+      "width": 680,
       "height": 860
     },
     "display": {
-      "width": 300,
-      "height": 430
+      "main": {
+        "width": 340,
+        "height": 430
+      },
+      "scriptscene": {
+        "width": 260,
+        "height": 430
+      }
     }
   },
   "assets": {
@@ -26,14 +32,21 @@
     },
     "platform": {
       "color": "#FFFFFF",
+<<<<<<< Updated upstream
       "width": 1,
       "guide": {
         "color": "#787878",
         "width": 1
+=======
+      "width": 4,
+      "guide": {
+        "color": "#787878",
+        "width": 4
+>>>>>>> Stashed changes
       }
     },
     "meteor": {
-      "color": "#59D2FF",
+      "color": "#5FDCFF",
       "speed": 1,
       "bounce": 3,
       "knockside_speed": 4

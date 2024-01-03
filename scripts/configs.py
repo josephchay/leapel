@@ -6,8 +6,10 @@ with open('configs/settings.json') as f:
     settings = json.load(f)
 
 WINDOW_SIZE = (settings['size']['window']['width'], settings['size']['window']['height'])
-DISPLAY_SIZE = (settings['size']['display']['width'], settings['size']['display']['height'])
+DISPLAY_SIZE = (settings['size']['display']['main']['width'], settings['size']['display']['main']['height'])
+SCRIPTSCENE_DISPLAY_SIZE = (settings['size']['display']['scriptscene']['width'], settings['size']['display']['scriptscene']['height'])
 RENDER_SCALE_SIZE = (WINDOW_SIZE[0] / DISPLAY_SIZE[0], WINDOW_SIZE[1] / DISPLAY_SIZE[1])
+DISPLAY_CUT_SIZE = (DISPLAY_SIZE[0] - SCRIPTSCENE_DISPLAY_SIZE[0], DISPLAY_SIZE[1] - SCRIPTSCENE_DISPLAY_SIZE[1])
 
 ASSETS_BASE_PATH = settings['assets']['path']
 ASSETS_PARTICLE_COLORKEY = (0, 0, 0)
