@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Score system
 
 - laser beam and its effects
+- Aded spark effects
 
 ### Changed
 - Meteor propelling logic calculation

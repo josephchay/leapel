@@ -153,8 +153,8 @@ def normalize(num, amt) -> float:
 
 def advance(pos, angle, amt):
     new_pos = pos.copy()
-    new_pos[0] += math.cos(angle) * amt
-    new_pos[1] += math.sin(angle) * amt
+    new_pos[0] += math.cos(math.radians(angle)) * amt
+    new_pos[1] += math.sin(math.radians(angle)) * amt
 
     return new_pos
 

@@ -29,16 +29,14 @@ class PlatformGroup:
 
 
 class Platform:
-    def __init__(self, pos: list | tuple, color, width=1):
-        self.pos = pos
+    def __init__(self, start_pos: list | tuple, end_pos, color, width=1):
+        self.start_pos = start_pos
+        self.end_pos = end_pos
         self.color = color
         self.width = width
 
     def draw(self, surf):
-        pygame.draw.line(surf, self.color, self.pos[0], self.pos[1], self.width)
-
-    def __getitem__(self, item):
-        return self.pos[item]
+        pygame.draw.line(surf, self.color, self.start_pos, self.end_pos, self.width)
 
     def check_side(self, point) -> bool:
         """
@@ -48,4 +46,4 @@ class Platform:
         :return: bool
         """
 
-        return (self.pos[1][0] - self.pos[0][0]) * (point[1] - self.pos[0][1]) - (self.pos[1][1] - self.pos[0][1]) * (point[0] - self.pos[0][0])
+        return (self.end_pos[0] - self.start_pos[0]) * (point[1] - self.start_pos[1]) - (self.end_pos[1] - self.start_pos[1]) * (point[0] - self.start_pos[0])
