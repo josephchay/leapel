@@ -32,24 +32,10 @@
     },
     "platform": {
       "color": "#FFFFFF",
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-      "width": 1,
-      "guide": {
-        "color": "#787878",
-        "width": 1
-=======
       "width": 4,
       "guide": {
         "color": "#787878",
         "width": 4
->>>>>>> Stashed changes
-=======
-      "width": 2,
-      "guide": {
-        "color": "#787878",
-        "width": 2
->>>>>>> 426c341cc9d4968e8f2c8cfa84b63ca850dc7e13
       }
     },
     "meteor": {
