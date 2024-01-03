@@ -35,7 +35,12 @@
     "meteor": {
       "color": "#59D2FF",
       "speed": 1,
-      "bounce": 3
+      "bounce": 3,
+      "knockside_speed": 4
+    },
+    "laser": {
+      "color": "#FF456D",
+      "width": 1
     }
   }
 }

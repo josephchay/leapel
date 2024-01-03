@@ -12,6 +12,30 @@ def clip(surf, x, y, x_size, y_size):
     return image.copy()
 
 
+def rect_corners(points):
+    point_1 = points[0]
+    point_2 = points[1]
+    out_1 = [min(point_1[0], point_2[0]), min(point_1[1], point_2[1])]
+    out_2 = [max(point_1[0], point_2[0]), max(point_1[1], point_2[1])]
+    return [out_1, out_2]
+
+
+def corner_rect(points):
+    points = rect_corners(points)
+    r = pygame.Rect(points[0][0], points[0][1], points[1][0] - points[0][0], points[1][1] - points[0][1])
+    return r
+
+
+def alpha_line(surf, color, p1, p2, width=1):
+    alpha = color[3]
+    bounding_rect = corner_rect([p1, p2])
+    temp_surf = pygame.Surface((bounding_rect.size[0] + 1, bounding_rect.size[1] + 1))
+    bounding_corners = rect_corners([p1, p2])
+    pygame.draw.line(temp_surf, color, [p1[0] - bounding_corners[0][0], p1[1] - bounding_corners[0][1]], [p2[0] - bounding_corners[0][0], p2[1] - bounding_corners[0][1]], width)
+    temp_surf.set_alpha(alpha)
+    surf.blit(temp_surf, bounding_corners[0])
+
+
 def isf_img(path: str) -> bool:
     """
     Checks if the file is an image
@@ -58,14 +82,13 @@ def swap_color(img, old, new, colorkey=None):
     return surf
 
 
-def tone_color(color, tone, transparency_tone=0):
+def tone_color(color, tone, opac_tone=0):
     """
     Tone a color (including transparency) darker or lighter based on the given tone.
 
     :param color: The original color. It can be either in the format (R, G, B) or (R, G, B, A) or a hex string.
     :param tone: A value indicating the tone adjustment. Use positive values for lighter and negative values for darker.
-    :param transparency_tone: A value indicating the transparency adjustment.
-                              Use positive values for more transparency and negative values for less transparency.
+    :param opac_tone: Positive value for more opaque and negative value for more transparent.
     :return: The toned color in the format (R, G, B) or (R, G, B, A).
     """
 
@@ -75,26 +98,26 @@ def tone_color(color, tone, transparency_tone=0):
         raise ValueError("Invalid color format")
 
     r, g, b = tuple(min(255, max(0, c + tone)) for c in color[0:3])
-    a = max(0, min(255, int(color[3] + transparency_tone))) if len(color) == 4 else max(0, min(255, int(255 + transparency_tone)))
+    a = max(0, min(255, int(color[3] + opac_tone))) if len(color) == 4 else max(0, min(255, int(255 + opac_tone)))
 
     return r, g, b, a
 
 
-def hex2rgb(hex_color):
+def hex2rgb(clr):
     """
     Convert a hex color string to RGBA format.
 
-    :param hex_color: The hex color string (e.g., "#RRGGBB" or "#RRGGBBAA").
+    :param clr: The hex color string (e.g., "#RRGGBB" or "#RRGGBBAA").
     :return: The corresponding RGBA tuple.
     """
 
-    hex_color = hex_color.lstrip('#')
-    if len(hex_color) in (6, 8):
-        r = int(hex_color[0:2], 16)
-        g = int(hex_color[2:4], 16)
-        b = int(hex_color[4:6], 16)
-        if len(hex_color) == 8:
-            a = int(hex_color[6:8], 16)
+    clr = clr.lstrip('#')
+    if len(clr) in (6, 8):
+        r = int(clr[0:2], 16)
+        g = int(clr[2:4], 16)
+        b = int(clr[4:6], 16)
+        if len(clr) == 8:
+            a = int(clr[6:8], 16)
             return r, g, b, a
         else:
             return r, g, b
@@ -102,30 +125,38 @@ def hex2rgb(hex_color):
         raise ValueError("Invalid hex color format")
 
 
-def rgb2hex(rgba_color):
+def rgb2hex(clr):
     """
     Convert an RGBA color tuple to hex format.
 
-    :param rgba_color: The RGBA color tuple.
+    :param clr: The RGBA color tuple.
     :return: The corresponding hex color string.
     """
-    if len(rgba_color) in (3, 4):
-        r, g, b = rgba_color[0:3]
-        a = rgba_color[3] if len(rgba_color) == 4 else 255
+    if len(clr) in (3, 4):
+        r, g, b = clr[0:3]
+        a = clr[3] if len(clr) == 4 else 255
         return "#{:02X}{:02X}{:02X}{:02X}".format(r, g, b, a)
     else:
         raise ValueError("Invalid RGBA color format")
 
 
-def normalize(num, amount) -> float:
-    if num > amount:
-        num -= amount
-    elif num < -amount:
-        num += amount
+def normalize(num, amt) -> float:
+    if num > amt:
+        num -= amt
+    elif num < -amt:
+        num += amt
     else:
         num = 0
 
     return num
+
+
+def advance(pos, angle, amt):
+    new_pos = pos.copy()
+    new_pos[0] += math.cos(angle) * amt
+    new_pos[1] += math.sin(angle) * amt
+
+    return new_pos
 
 
 def euclid_dist(point):

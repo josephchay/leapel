@@ -14,7 +14,10 @@ class Main:
 
         self.clock = pygame.time.Clock()
         self.screen = pygame.display.set_mode(WINDOW_SIZE, 0, 32)
+
         self.display = pygame.Surface(DISPLAY_SIZE)
+        self.gui_display = pygame.Surface(DISPLAY_SIZE)
+        self.gui_display.set_colorkey((0, 0, 0))
 
         self.imagery = GFX(ASSETS_BASE_PATH)
         self.fx = FXManager(self, ASSETS_BASE_PATH)
@@ -24,6 +27,7 @@ class Main:
     def run(self):
         while True:
             self.display.fill(BACKGROUND_COLOR)
+            self.gui_display.fill((0, 0, 0))
 
             mouse_pos = self.mouse_pos()
 
@@ -36,7 +40,16 @@ class Main:
 
                 self.game.handle_events(event, mouse_pos)
 
+            display_background = self.display.copy()
+            display_background.set_alpha(20)  # bg opacity
+            black_surf = pygame.Surface(self.screen.get_size())
+            black_surf.fill(BACKGROUND_COLOR)
+            black_surf.set_alpha(80)  # blur
+            self.display.set_colorkey(BACKGROUND_COLOR)
+            self.screen.blit(pygame.transform.scale(display_background, (self.screen.get_width() + 40, self.screen.get_height() + 40)), (-20, 0))
+            self.screen.blit(black_surf, (0, 0))
             self.screen.blit(pygame.transform.scale(self.display, self.screen.get_size()), (0, 0))
+            self.screen.blit(pygame.transform.scale(self.gui_display, self.screen.get_size()), (0, 0))
             pygame.display.update()
             self.clock.tick(ENGINE_FPS)
 

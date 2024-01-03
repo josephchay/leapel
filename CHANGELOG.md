@@ -22,9 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Score system
 
+- laser beam and its effects
+
 ### Changed
 - Meteor propelling logic calculation
 - Meteor particle decay
 
 - Polished meteor bouncing logic
 - Render meteor contrail instead
+
+- Ensured all config colors are in rgb format
+- Background "reflection" illusion

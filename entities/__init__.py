@@ -2,9 +2,13 @@
 
 from entities.platform import *
 from entities.meteor import *
+from entities.laser import *
+
 
 __all__ = [
     'PlatformGroup',
     'Platform',
-    'Meteor'
+    'Meteor',
+    'LaserGroup',
+    'Laser',
 ]

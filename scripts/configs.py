@@ -1,6 +1,6 @@
 import json
 
-from core.utils.helpers import tone_color
+from core.utils.helpers import tone_color, hex2rgb
 
 with open('configs/settings.json') as f:
     settings = json.load(f)
@@ -12,16 +12,19 @@ RENDER_SCALE_SIZE = (WINDOW_SIZE[0] / DISPLAY_SIZE[0], WINDOW_SIZE[1] / DISPLAY_
 ASSETS_BASE_PATH = settings['assets']['path']
 ASSETS_PARTICLE_COLORKEY = (0, 0, 0)
 
-FONT_COLOR = settings['font']['color']
+FONT_COLOR = hex2rgb(settings['font']['color'])
 
 ENGINE_FPS = settings['game']['engine']['fps']
 
-BACKGROUND_COLOR = settings['game']['doodad']['background']['color']
-PLATFORM_COLOR = settings['game']['platform']['color']
+BACKGROUND_COLOR = hex2rgb(settings['game']['doodad']['background']['color'])
+PLATFORM_COLOR = hex2rgb(settings['game']['platform']['color'])
 PLATFORM_WIDTH = settings['game']['platform']['width']
-PLATFORM_GUIDE_COLOR = settings['game']['platform']['guide']['color']
+PLATFORM_GUIDE_COLOR = hex2rgb(settings['game']['platform']['guide']['color'])
 PLATFORM_GUIDE_WIDTH = settings['game']['platform']['guide']['width']
-METEOR_COLOR = settings['game']['meteor']['color']
+METEOR_COLOR = hex2rgb(settings['game']['meteor']['color'])
 METEOR_TRAIL_COLOR = tone_color(METEOR_COLOR, -60)
 METEOR_SPEED = settings['game']['meteor']['speed']
 METEOR_BOUNCE = settings['game']['meteor']['bounce']
+METEOR_KNOCKSIDE_SPEED = settings['game']['meteor']['knockside_speed']
+LASER_COLOR = hex2rgb(settings['game']['laser']['color'])
+LASER_WIDTH = settings['game']['laser']['width']
