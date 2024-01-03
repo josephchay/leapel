@@ -47,6 +47,13 @@ class SparkGroup:
     def __len__(self):
         return len(self.members)
 
+    def empty(self):
+        """
+        Remove all particles from the group
+        """
+
+        self.members.clear()
+
 
 class Spark(object):
     def __init__(self, pos, dir, scale, speed, color=None):

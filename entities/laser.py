@@ -17,6 +17,9 @@ class LaserGroup:
     def __len__(self):
         return len(self.members)
 
+    def empty(self):
+        self.members.clear()
+
 
 class Laser:
     def __init__(self, pos, speed):

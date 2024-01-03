@@ -49,6 +49,13 @@ class ParticleGroup:
     def __iter__(self):
         return iter(self.members)
 
+    def empty(self):
+        """
+        Remove all particles from the group
+        """
+
+        self.members.clear()
+
 
 class Particle(object):
     def __init__(self, group, pos, motion, decay, start_frame, color=None, colorkey=None, physics=False):

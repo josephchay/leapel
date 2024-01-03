@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Arena and Epilogue score animations
 - Restart rendering
 
+- Restart functionality
+
 ### Changed
 - Meteor propelling logic calculation
 - Meteor particle decay

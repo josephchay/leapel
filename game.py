@@ -26,19 +26,19 @@ class Game:
         self.playing = True
 
         # camera
-        self.scroll = [0, 0]
+        self.cam = [0, 0]
 
         # particles
         self.fx['gfx'].loaddir('particles', colorkey=ASSETS_PARTICLE_COLORKEY, sort=SORT_NATURAL)
         self.particle_imgs = self.fx['gfx'].get_group('particles', grab=GFX_GRAB_GROUP_LIST_KEYED)
 
         # platform
-        self.platforms = PlatformGroup([Platform([0, self.display.get_height() - 1], [self.display_size[0], self.display.get_height() - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
-        self.last_point = [self.display_size[0] // 2, self.display.get_height()]
+        self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        self.last_point = [self.display_size[0] // 2, self.display_size[1]]
         self.platform_sparks = SparkGroup()
 
         # meteor
-        self.meteor = Meteor([self.display_size[0] // 2, self.display.get_height() // 2], METEOR_SPEED, METEOR_BOUNCE)
+        self.meteor = Meteor([self.display_size[0] // 2, self.display_size[1] // 2], METEOR_SPEED, METEOR_BOUNCE)
         self.meteor_particles = ParticleGroup(self.particle_imgs['particles'])
         self.meteor_sparks = SparkGroup()
 
@@ -59,15 +59,18 @@ class Game:
     def handle_events(self, event, mouse_pos):
         if event.type == MOUSEBUTTONDOWN:
             if event.button == 1:
-                pos = [mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1]]
+                pos = [mouse_pos[0] + self.cam[0], mouse_pos[1] + self.cam[1]]
                 line = [self.last_point, pos]
                 line.sort()
                 self.platforms.add(Platform(line[0], line[1], PLATFORM_COLOR, PLATFORM_WIDTH))
                 self.last_point = pos
+        if event.type == KEYDOWN:
+            if event.key == K_r:
+                self.reset()
 
     def render(self, mouse_pos):
-        if self.meteor.pos[1] - self.display_size[1] / 2 < self.scroll[1]:
-            self.scroll[1] += (self.meteor.pos[1] - self.display_size[1] / 2 - self.scroll[1]) / 10
+        if self.meteor.pos[1] - self.display_size[1] / 2 < self.cam[1]:
+            self.cam[1] += (self.meteor.pos[1] - self.display_size[1] / 2 - self.cam[1]) / 10
 
         self._render_lasers()
         self._render_meteor()
@@ -77,16 +80,16 @@ class Game:
     def _render_platforms(self, mouse_pos):
         self._render_sparks(self.platform_sparks, PLATFORM_COLOR)
 
-        pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.scroll[1]], mouse_pos)
+        pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.cam[1]], mouse_pos)
 
         contrail = self.meteor.points_traveled[-50:]
         if len(contrail) > 2:
-            contrail = [[v[0], v[1] - self.scroll[1]] for v in contrail]
+            contrail = [[v[0], v[1] - self.cam[1]] for v in contrail]
             pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, contrail)
 
         for platform in self.platforms:
-            start = [platform.start_pos[0] - self.scroll[0], platform.start_pos[1] - self.scroll[1]]
-            end = [platform.end_pos[0] - self.scroll[0], platform.end_pos[1] - self.scroll[1]]
+            start = [platform.start_pos[0] - self.cam[0], platform.start_pos[1] - self.cam[1]]
+            end = [platform.end_pos[0] - self.cam[0], platform.end_pos[1] - self.cam[1]]
             pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
 
             if random.randint(0, 20) == 0:
@@ -133,7 +136,7 @@ class Game:
             if not alive:
                 self.meteor_particles.pop(i)
             else:
-                particle.draw(self.display, self.scroll)
+                particle.draw(self.display, self.cam)
 
     def _render_lasers(self):
         self._render_sparks(self.laser_sparks, LASER_COLOR)
@@ -196,7 +199,7 @@ class Game:
                     else:
                         particle_pos[0] = right
                         vel = [-(4 + random.randint(0, 20) / 10), random.randint(0, 10) / 10 - 3]
-                    particle_pos[1] = random.randint(0, self.display_size[1] + 30) + self.scroll[1] - 30
+                    particle_pos[1] = random.randint(0, self.display_size[1] + 30) + self.cam[1] - 30
 
                     self.laser_particles.add(Particle(self.laser_particles, particle_pos, vel, 0.2, random.randint(0, 20) / 10, LASER_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
 
@@ -205,7 +208,7 @@ class Game:
             if not alive:
                 self.laser_particles.pop(i)
             else:
-                particle.draw(self.display, self.scroll)
+                particle.draw(self.display, self.cam)
 
     def _render_sparks(self, sparks, color):
         for i, spark in sorted(enumerate(sparks), reverse=True):  # pos, dir, scale, speed
@@ -217,7 +220,7 @@ class Game:
                 advance(spark.pos, spark.direction, -1 * speed * scale),
                 advance(spark.pos, spark.direction - 90, 0.3 * speed * scale),
             ]
-            points = [[v[0], v[1] - self.scroll[1]] for v in points]
+            points = [[v[0], v[1] - self.cam[1]] for v in points]
             if spark.color is not None:
                 color = spark.color
             pygame.draw.polygon(self.display, color, points)
@@ -244,7 +247,7 @@ class Game:
         self.font_bg.render(self.gui_display, score_str, (self.epilogue_score_pos[0], self.epilogue_score_pos[1] + shadow_offset))
         self.font.render(self.gui_display, score_str, self.epilogue_score_pos)
 
-        # score animation
+        # score and restart animation
         if self.playing:
             self.score_pos[0] += (6 - self.score_pos[0]) / 10
             self.epilogue_score_pos[1] += (-220 - self.epilogue_score_pos[1]) / 20
@@ -253,3 +256,22 @@ class Game:
             self.score_pos[0] += (-120 - self.score_pos[0]) / 20
             self.epilogue_score_pos[1] += (200 - self.epilogue_score_pos[1]) / 20
             self.epilogue_restart_pos[1] += (214 - self.epilogue_restart_pos[1]) / 20
+
+    def reset(self):
+        self.lasers.empty()
+        self.laser_charges = []
+        self.laser_particles.empty()
+        self.laser_sparks.empty()
+        self.meteor_particles.empty()
+        self.meteor_sparks.empty()
+        self.meteor.points_traveled = []
+        self.meteor.pos = [self.display_size[0] // 2, self.display_size[1] // 2]
+        self.meteor.velocity = [0, 0]
+        self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        self.platform_sparks.empty()
+        self.last_point = [self.display_size[0] // 2, self.display_size[1]]
+
+        self.score = 0
+
+        self.cam = [0, 0]
+        self.playing = True
