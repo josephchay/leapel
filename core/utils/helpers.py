@@ -1,5 +1,15 @@
-import math
 import os
+import math
+import pygame
+
+
+def clip(surf, x, y, x_size, y_size):
+    handle_surf = surf.copy()
+    clip_r = pygame.Rect(x, y, x_size, y_size)
+    handle_surf.set_clip(clip_r)
+    image = surf.subsurface(handle_surf.get_clip())
+
+    return image.copy()
 
 
 def isf_img(path: str) -> bool:
@@ -37,12 +47,13 @@ def blit_center(surf, surf2, pos):
     surf.blit(surf2, (pos[0] - x, pos[1] - y))
 
 
-def swap_color(img, old, new, colorkey):
+def swap_color(img, old, new, colorkey=None):
     img.set_colorkey(old)
     surf = img.copy()
     surf.fill(new)
     surf.blit(img, (0, 0))
-    surf.set_colorkey(colorkey)
+    if colorkey is not None:
+        surf.set_colorkey(colorkey)
 
     return surf
 

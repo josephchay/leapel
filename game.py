@@ -53,9 +53,10 @@ class Game:
     def _render_platforms(self, mouse_pos):
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0] - self.scroll[0], self.last_point[1] - self.scroll[1]], mouse_pos, PLATFORM_GUIDE_WIDTH)
 
-        if len(self.meteor.points_traveled) > 2:
-            points_traveled = [[v[0], v[1] - self.scroll[1]] for v in self.meteor.points_traveled]
-            pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, points_traveled)
+        contrail = self.meteor.points_traveled[-50:]
+        if len(contrail) > 2:
+            contrail = [[v[0], v[1] - self.scroll[1]] for v in contrail]
+            pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, contrail)
 
         for platform in self.platforms:
             start = [platform[0][0] - self.scroll[0], platform[0][1] - self.scroll[1]]

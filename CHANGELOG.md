@@ -25,3 +25,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Meteor particle decay
 
 - Polished meteor bouncing logic
+- Render meteor contrail instead

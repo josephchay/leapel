@@ -6,12 +6,12 @@ from core.constants import *
 
 
 class GFX:
-    def __init__(self, base_path: str, pixel_per_tile=False):
+    def __init__(self, base_path: str, pixel_per_tile: bool = False):
         """
         Handles basic graphic elements / images of the game
 
         :param base_path: The base path to the images folder
-        :param pixel_per_tile: Whether to scale every pixel of the images to a tile size
+        :param pixel_per_tile: True if the images should be scaled to the size of a tile, False otherwise
         """
 
         self.base_path = base_path

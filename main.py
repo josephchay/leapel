@@ -4,7 +4,7 @@ from pygame.locals import *
 
 from scripts.configs import *
 from game import Game
-from core.effects import FXManager
+from core.effects import GFX, FXManager
 
 
 class Main:
@@ -16,6 +16,7 @@ class Main:
         self.screen = pygame.display.set_mode(WINDOW_SIZE, 0, 32)
         self.display = pygame.Surface(DISPLAY_SIZE)
 
+        self.imagery = GFX(ASSETS_BASE_PATH)
         self.fx = FXManager(self, ASSETS_BASE_PATH)
 
         self.game = Game(self)
