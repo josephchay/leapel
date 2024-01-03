@@ -1,25 +1,29 @@
 import math
-import os
 import random
 
 import pygame
 from pygame.locals import *
 
-from core.effects.graphics import Font
+import scripts.angles as angles
+import scripts.lines as lines
 from core.effects.animations import *
+from core.effects.graphics import Font
 from core.locals import *
 from core.utils.helpers import normalize, euclid_dist, alpha_line, advance
-from scripts.configs import *
-import scripts.lines as lines
-import scripts.angles as angles
 from entities import *
+from scripts.configs import *
 
 
 class Game:
+
     def __init__(self, main):
         self.display = main.display
         self.gui_display = main.gui_display
         self.fx = main.fx
+
+        self.display_size = self.display.get_size()
+
+        self.playing = True
 
         # camera
         self.scroll = [0, 0]
@@ -29,12 +33,12 @@ class Game:
         self.particle_imgs = self.fx['gfx'].get_group('particles', grab=GFX_GRAB_GROUP_LIST_KEYED)
 
         # platform
-        self.platforms = PlatformGroup([Platform([0, self.display.get_height() - 1], [self.display.get_width(), self.display.get_height() - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
-        self.last_point = [self.display.get_width() // 2, self.display.get_height()]
+        self.platforms = PlatformGroup([Platform([0, self.display.get_height() - 1], [self.display_size[0], self.display.get_height() - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        self.last_point = [self.display_size[0] // 2, self.display.get_height()]
         self.platform_sparks = SparkGroup()
 
         # meteor
-        self.meteor = Meteor([self.display.get_width() // 2, self.display.get_height() // 2], METEOR_SPEED, METEOR_BOUNCE)
+        self.meteor = Meteor([self.display_size[0] // 2, self.display.get_height() // 2], METEOR_SPEED, METEOR_BOUNCE)
         self.meteor_particles = ParticleGroup(self.particle_imgs['particles'])
         self.meteor_sparks = SparkGroup()
 
@@ -45,8 +49,12 @@ class Game:
         self.laser_sparks = SparkGroup()
 
         # score
-        self.score = 0
         self.font = Font(ASSETS_BASE_PATH + 'fonts/font.png', FONT_COLOR)
+        self.font_bg = Font(ASSETS_BASE_PATH + 'fonts/font.png', BACKGROUND_COLOR)
+        self.score = 0
+        self.score_pos = [-120, 0]
+        self.epilogue_score_pos = [0, -220]
+        self.epilogue_restart_pos = [0, -220]
 
     def handle_events(self, event, mouse_pos):
         if event.type == MOUSEBUTTONDOWN:
@@ -58,15 +66,13 @@ class Game:
                 self.last_point = pos
 
     def render(self, mouse_pos):
-        if self.meteor.pos[1] - DISPLAY_SIZE[1] / 2 < self.scroll[1]:
-            self.scroll[1] += (self.meteor.pos[1] - DISPLAY_SIZE[1] / 2 - self.scroll[1]) / 10
+        if self.meteor.pos[1] - self.display_size[1] / 2 < self.scroll[1]:
+            self.scroll[1] += (self.meteor.pos[1] - self.display_size[1] / 2 - self.scroll[1]) / 10
 
         self._render_lasers()
         self._render_meteor()
         self._render_platforms(mouse_pos)
-
-        self.score = max(self.score, -(self.meteor.pos[1] - DISPLAY_SIZE[1] // 2))
-        self.font.render(self.gui_display, str(int(self.score)), (10, 10))
+        self._render_gui()
 
     def _render_platforms(self, mouse_pos):
         self._render_sparks(self.platform_sparks, PLATFORM_COLOR)
@@ -107,16 +113,20 @@ class Game:
             if self.platforms.sign(side) != self.platforms.sign(platform_locations_post[i]):
                 if self.platforms.sign(side) == -1:
                     if lines.intersect([start_pos, self.meteor.pos], [self.platforms[i].start_pos, self.platforms[i].end_pos]):
-                        angle = math.atan2(self.platforms[i].end_pos[1] - self.platforms[i].start_pos[1], self.platforms[i].end_pos[0] - self.platforms[i].start_pos[0])
-                        normal = angle - math.pi * 0.5
-                        bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(-self.meteor.velocity[1], -self.meteor.velocity[0])), math.degrees(normal)) % 360)
-                        self.meteor.velocity[0] = math.cos(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
-                        self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
-                        self.meteor.velocity[1] -= 2
+                        if self.display_size[0] > self.meteor.pos[0] > 0:
+                            angle = math.atan2(self.platforms[i].end_pos[1] - self.platforms[i].start_pos[1], self.platforms[i].end_pos[0] - self.platforms[i].start_pos[0])
+                            normal = angle - math.pi * 0.5
+                            bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(-self.meteor.velocity[1], -self.meteor.velocity[0])), math.degrees(normal)) % 360)
+                            self.meteor.velocity[0] = math.cos(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
+                            self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
+                            self.meteor.velocity[1] -= 2
 
-                        for j in range(random.randint(4, 6)):
-                            spark_angle = math.degrees(normal) + random.randint(0, 180) - 90
-                            self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 2 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 2 * random.randint(5, 10) / 10))
+                            for j in range(random.randint(4, 6)):
+                                spark_angle = math.degrees(normal) + random.randint(0, 180) - 90
+                                self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 2 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 2 * random.randint(5, 10) / 10))
+
+        if self.meteor.pos[0] < 0 or self.meteor.pos[0] > self.display_size[0]:
+            self.playing = False
 
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
             alive = particle.update(1)
@@ -145,21 +155,21 @@ class Game:
             alpha_line(self.display, color, effect[0][0], effect[0][1], PLATFORM_WIDTH)
 
         if random.randint(1, 200 * (1 + len(self.lasers) * 2)) == 1:
-            self.lasers.add(Laser([random.randint(0, DISPLAY_SIZE[0]), random.randint(90, 120)], 20))
+            self.lasers.add(Laser([random.randint(0, self.display_size[0]), random.randint(90, 120)], 20))
         for i, laser in sorted(enumerate(self.lasers), reverse=True):
             left = laser.pos[0] - laser.pos[1] // 2
             if left < 0:
                 left = 0
             right = laser.pos[0] + laser.pos[1] // 2
-            if right > DISPLAY_SIZE[0]:
-                right = DISPLAY_SIZE[0]
-            pygame.draw.line(self.display, LASER_COLOR, (left, 0), (left, DISPLAY_SIZE[1]), LASER_WIDTH)
-            pygame.draw.line(self.display, LASER_COLOR, (right, 0), (right, DISPLAY_SIZE[1]), LASER_WIDTH)
+            if right > self.display_size[0]:
+                right = self.display_size[0]
+            pygame.draw.line(self.display, LASER_COLOR, (left, 0), (left, self.display_size[1]), LASER_WIDTH)
+            pygame.draw.line(self.display, LASER_COLOR, (right, 0), (right, self.display_size[1]), LASER_WIDTH)
 
-            center_line = [[laser.pos[0], 0], [laser.pos[0], DISPLAY_SIZE[1]]]
+            center_line = [[laser.pos[0], 0], [laser.pos[0], self.display_size[1]]]
             if laser.speed % 6 == 0:
-                self.laser_charges.append([[[left, 0], [left, DISPLAY_SIZE[1]]], center_line, LASER_COLOR, 20, 30])
-                self.laser_charges.append([[[right, 0], [right, DISPLAY_SIZE[1]]], center_line, LASER_COLOR, 20, 30])
+                self.laser_charges.append([[[left, 0], [left, self.display_size[1]]], center_line, LASER_COLOR, 20, 30])
+                self.laser_charges.append([[[right, 0], [right, self.display_size[1]]], center_line, LASER_COLOR, 20, 30])
             laser.speed += 1
 
             if laser.speed > 180:
@@ -186,7 +196,7 @@ class Game:
                     else:
                         particle_pos[0] = right
                         vel = [-(4 + random.randint(0, 20) / 10), random.randint(0, 10) / 10 - 3]
-                    particle_pos[1] = random.randint(0, DISPLAY_SIZE[1] + 30) + self.scroll[1] - 30
+                    particle_pos[1] = random.randint(0, self.display_size[1] + 30) + self.scroll[1] - 30
 
                     self.laser_particles.add(Particle(self.laser_particles, particle_pos, vel, 0.2, random.randint(0, 20) / 10, LASER_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
 
@@ -215,3 +225,31 @@ class Game:
             spark.speed -= 0.5
             if spark.speed <= 0:
                 sparks.pop(i)
+
+    def _render_gui(self):
+        score_str = str(int(self.score))
+        shadow_offset = 2
+
+        self.score = max(self.score, -(self.meteor.pos[1] - self.display_size[1] // 2))
+
+        self.score_pos[1] = 10
+        self.font_bg.render(self.gui_display, score_str, (self.score_pos[0], self.score_pos[1] + shadow_offset))
+        self.font.render(self.gui_display, score_str, self.score_pos)
+
+        self.epilogue_restart_pos[0] = self.display_size[0] // 2 - self.font.width('[R]estart') // 2
+        self.font_bg.render(self.gui_display, '[R]estart', (self.epilogue_restart_pos[0], self.epilogue_restart_pos[1] + shadow_offset))
+        self.font.render(self.gui_display, '[R]estart', self.epilogue_restart_pos)
+
+        self.epilogue_score_pos[0] = self.display_size[0] // 2 - self.font.width(score_str) // 2
+        self.font_bg.render(self.gui_display, score_str, (self.epilogue_score_pos[0], self.epilogue_score_pos[1] + shadow_offset))
+        self.font.render(self.gui_display, score_str, self.epilogue_score_pos)
+
+        # score animation
+        if self.playing:
+            self.score_pos[0] += (6 - self.score_pos[0]) / 10
+            self.epilogue_score_pos[1] += (-220 - self.epilogue_score_pos[1]) / 20
+            self.epilogue_restart_pos[1] += (-206 - self.epilogue_restart_pos[1]) / 20
+        else:
+            self.score_pos[0] += (-120 - self.score_pos[0]) / 20
+            self.epilogue_score_pos[1] += (200 - self.epilogue_score_pos[1]) / 20
+            self.epilogue_restart_pos[1] += (214 - self.epilogue_restart_pos[1]) / 20

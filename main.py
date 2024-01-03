@@ -24,10 +24,9 @@ class Main:
         self.fx = FXManager(self, ASSETS_BASE_PATH)
 
         self.game = Game(self)
-        self.running = True
 
     def run(self):
-        while self.running:
+        while True:
             self.display.fill(BACKGROUND_COLOR)
             self.gui_display.fill((0, 0, 0))
 
@@ -52,11 +51,14 @@ class Main:
         black_surf = pygame.Surface(self.screen.get_size())
         black_surf.fill(BACKGROUND_COLOR)
         black_surf.set_alpha(80)  # blur
+
+        display_size = self.display.get_size()
+
         self.display.set_colorkey(BACKGROUND_COLOR)
-        self.screen.blit(pygame.transform.scale(display_background, (SCRIPTSCENE_DISPLAY_SIZE[0] * RENDER_SCALE_SIZE[0] + DISPLAY_CUT_SIZE[0], SCRIPTSCENE_DISPLAY_SIZE[1] * RENDER_SCALE_SIZE[1] + DISPLAY_CUT_SIZE[0])),(DISPLAY_CUT_SIZE[0] - 40, DISPLAY_CUT_SIZE[1] - 20))
+        self.screen.blit(pygame.transform.scale(display_background, (display_size[0] * RENDER_SCALE_SIZE[0] + DISPLAY_CUT_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1] + DISPLAY_CUT_SIZE[0])),(DISPLAY_CUT_SIZE[0] - 40, DISPLAY_CUT_SIZE[1] - 20))
         self.screen.blit(black_surf, (0, 0))
-        self.screen.blit(pygame.transform.scale(self.display, (SCRIPTSCENE_DISPLAY_SIZE[0] * RENDER_SCALE_SIZE[0], SCRIPTSCENE_DISPLAY_SIZE[1] * RENDER_SCALE_SIZE[1])), DISPLAY_CUT_SIZE)
-        self.screen.blit(pygame.transform.scale(self.gui_display, (SCRIPTSCENE_DISPLAY_SIZE[0] * RENDER_SCALE_SIZE[0], SCRIPTSCENE_DISPLAY_SIZE[1] * RENDER_SCALE_SIZE[1])), DISPLAY_CUT_SIZE)
+        self.screen.blit(pygame.transform.scale(self.display, (display_size[0] * RENDER_SCALE_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1])), DISPLAY_CUT_SIZE)
+        self.screen.blit(pygame.transform.scale(self.gui_display, (display_size[0] * RENDER_SCALE_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1])), DISPLAY_CUT_SIZE)
 
         self._render_scriptscene_cuts()
 
