@@ -23,9 +23,10 @@ class Main:
         self.fx = FXManager(self, ASSETS_BASE_PATH)
 
         self.game = Game(self)
+        self.running = True
 
     def run(self):
-        while True:
+        while self.running:
             self.display.fill(BACKGROUND_COLOR)
             self.gui_display.fill((0, 0, 0))
 
