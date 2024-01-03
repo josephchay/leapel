@@ -5,9 +5,10 @@ import random
 import pygame
 from pygame.locals import *
 
-from core import Particle, ParticleGroup, Font
+from core.effects.graphics import Font
+from core.effects.animations import *
 from core.locals import *
-from core.utils.helpers import normalize, euclid_dist, alpha_line
+from core.utils.helpers import normalize, euclid_dist, alpha_line, advance
 from scripts.configs import *
 import scripts.lines as lines
 import scripts.angles as angles
@@ -27,19 +28,21 @@ class Game:
         self.fx['gfx'].loaddir('particles', colorkey=ASSETS_PARTICLE_COLORKEY, sort=SORT_NATURAL)
         self.particle_imgs = self.fx['gfx'].get_group('particles', grab=GFX_GRAB_GROUP_LIST_KEYED)
 
-        # line platform
-        self.platforms = PlatformGroup([Platform([[0, self.display.get_height() - 1], [self.display.get_width(), self.display.get_height() - 1]], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        # platform
+        self.platforms = PlatformGroup([Platform([0, self.display.get_height() - 1], [self.display.get_width(), self.display.get_height() - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
         self.last_point = [self.display.get_width() // 2, self.display.get_height()]
-        self.platform_sparks = ParticleGroup(self.particle_imgs['particles'])
+        self.platform_sparks = SparkGroup()
 
         # meteor
         self.meteor = Meteor([self.display.get_width() // 2, self.display.get_height() // 2], METEOR_SPEED, METEOR_BOUNCE)
         self.meteor_particles = ParticleGroup(self.particle_imgs['particles'])
+        self.meteor_sparks = SparkGroup()
 
         # laser
         self.lasers = LaserGroup()
         self.laser_charges = []  # group of lines
         self.laser_particles = ParticleGroup(self.particle_imgs['particles'])
+        self.laser_sparks = SparkGroup()
 
         # score
         self.score = 0
@@ -51,7 +54,7 @@ class Game:
                 pos = [mouse_pos[0] + self.scroll[0], mouse_pos[1] + self.scroll[1]]
                 line = [self.last_point, pos]
                 line.sort()
-                self.platforms.add(Platform(line, PLATFORM_COLOR, PLATFORM_WIDTH))
+                self.platforms.add(Platform(line[0], line[1], PLATFORM_COLOR, PLATFORM_WIDTH))
                 self.last_point = pos
 
     def render(self, mouse_pos):
@@ -66,6 +69,8 @@ class Game:
         self.font.render(self.gui_display, str(int(self.score)), (10, 10))
 
     def _render_platforms(self, mouse_pos):
+        self._render_sparks(self.platform_sparks, PLATFORM_COLOR)
+
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.scroll[1]], mouse_pos)
 
         contrail = self.meteor.points_traveled[-50:]
@@ -74,16 +79,17 @@ class Game:
             pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, contrail)
 
         for platform in self.platforms:
-            start = [platform[0][0] - self.scroll[0], platform[0][1] - self.scroll[1]]
-            end = [platform[1][0] - self.scroll[0], platform[1][1] - self.scroll[1]]
+            start = [platform.start_pos[0] - self.scroll[0], platform.start_pos[1] - self.scroll[1]]
+            end = [platform.end_pos[0] - self.scroll[0], platform.end_pos[1] - self.scroll[1]]
             pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
 
+            if random.randint(0, 20) == 0:
+                color = random.randint(150, 220)
+                self.platform_sparks.add(Spark(random.choice([platform.start_pos, platform.end_pos]), random.randint(0, 359), random.randint(7, 10) / 10, 5 * random.randint(5, 10) / 10, (color, color, color)))
+
     def _render_meteor(self):
-<<<<<<< Updated upstream
-=======
         self._render_sparks(self.meteor_sparks, PLATFORM_COLOR)
 
->>>>>>> Stashed changes
         self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.1, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
         platform_locations = self.platforms.check_sides(self.meteor.pos)
 
@@ -100,21 +106,18 @@ class Game:
         for i, side in enumerate(platform_locations):
             if self.platforms.sign(side) != self.platforms.sign(platform_locations_post[i]):
                 if self.platforms.sign(side) == -1:
-                    if lines.intersect([start_pos, self.meteor.pos], self.platforms[i]):
-                        angle = math.atan2(self.platforms[i][1][1] - self.platforms[i][0][1], self.platforms[i][1][0] - self.platforms[i][0][0])
+                    if lines.intersect([start_pos, self.meteor.pos], [self.platforms[i].start_pos, self.platforms[i].end_pos]):
+                        angle = math.atan2(self.platforms[i].end_pos[1] - self.platforms[i].start_pos[1], self.platforms[i].end_pos[0] - self.platforms[i].start_pos[0])
                         normal = angle - math.pi * 0.5
                         bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(-self.meteor.velocity[1], -self.meteor.velocity[0])), math.degrees(normal)) % 360)
                         self.meteor.velocity[0] = math.cos(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
                         self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
                         self.meteor.velocity[1] -= 2
 
-<<<<<<< Updated upstream
-=======
                         for j in range(random.randint(4, 6)):
                             spark_angle = math.degrees(normal) + random.randint(0, 180) - 90
-                            self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 3 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 3 * random.randint(5, 10) / 10))
+                            self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 2 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 2 * random.randint(5, 10) / 10))
 
->>>>>>> Stashed changes
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
             alive = particle.update(1)
             if not alive:
@@ -123,6 +126,8 @@ class Game:
                 particle.draw(self.display, self.scroll)
 
     def _render_lasers(self):
+        self._render_sparks(self.laser_sparks, LASER_COLOR)
+
         for i, effect in sorted(enumerate(self.laser_charges), reverse=True):  # pos, targets, color, speed, dur
             if len(effect) == 5:
                 effect.append(effect[4])
@@ -139,8 +144,8 @@ class Game:
             color = (effect[2][0], effect[2][1], effect[2][2], opacity)
             alpha_line(self.display, color, effect[0][0], effect[0][1], PLATFORM_WIDTH)
 
-        if random.randint(1, 200 * (1 + len(self.lasers))) == 1:
-            self.lasers.add(Laser([random.randint(0, DISPLAY_SIZE[0]), random.randint(30, 100)], 0))
+        if random.randint(1, 200 * (1 + len(self.lasers) * 2)) == 1:
+            self.lasers.add(Laser([random.randint(0, DISPLAY_SIZE[0]), random.randint(90, 120)], 20))
         for i, laser in sorted(enumerate(self.lasers), reverse=True):
             left = laser.pos[0] - laser.pos[1] // 2
             if left < 0:
@@ -165,8 +170,6 @@ class Game:
                     else:
                         self.meteor.velocity[0] -= METEOR_KNOCKSIDE_SPEED
 
-<<<<<<< Updated upstream
-=======
                     # effect when laser hits meteor
                     for j in range(30):
                         self.laser_sparks.add(Spark(self.meteor.pos, random.randint(0, 359), random.randint(7, 10) / 10 * 3, 9 * random.randint(5, 10) / 10, LASER_COLOR))
@@ -174,7 +177,7 @@ class Game:
                         s = random.randint(20, 50) / 10
                         particle_vel = [math.cos(math.radians(a)) * s, math.sin(math.radians(a)) * s]
                         self.laser_particles.add(Particle(self.laser_particles, self.meteor.pos, particle_vel, 0.1, random.randint(0, 20) / 10, LASER_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
->>>>>>> Stashed changes
+
                 for j in range(300):
                     particle_pos = [0, 0]
                     if random.randint(1, 2) == 1:
@@ -193,3 +196,22 @@ class Game:
                 self.laser_particles.pop(i)
             else:
                 particle.draw(self.display, self.scroll)
+
+    def _render_sparks(self, sparks, color):
+        for i, spark in sorted(enumerate(sparks), reverse=True):  # pos, dir, scale, speed
+            speed = spark.speed
+            scale = spark.scale
+            points = [
+                advance(spark.pos, spark.direction, 2 * speed * scale),
+                advance(spark.pos, spark.direction + 90, 0.3 * speed * scale),
+                advance(spark.pos, spark.direction, -1 * speed * scale),
+                advance(spark.pos, spark.direction - 90, 0.3 * speed * scale),
+            ]
+            points = [[v[0], v[1] - self.scroll[1]] for v in points]
+            if spark.color is not None:
+                color = spark.color
+            pygame.draw.polygon(self.display, color, points)
+            spark.pos = advance(spark.pos, spark.direction, speed)
+            spark.speed -= 0.5
+            if spark.speed <= 0:
+                sparks.pop(i)
