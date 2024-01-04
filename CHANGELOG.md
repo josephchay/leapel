@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restart functionality
 
 - Platform circle effects
+- Random platform spawn system
 
 ### Changed
 - Meteor propelling logic calculation

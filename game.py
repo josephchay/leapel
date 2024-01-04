@@ -36,6 +36,7 @@ class Game:
         self.last_point = [self.display_size[0] // 2, self.display_size[1]]
         self.platform_sparks = SparkGroup()
         self.platform_circles = CircleGroup()
+        self.last_place = 50
 
         # meteor
         self.meteor = Meteor([self.display_size[0] // 2, self.display_size[1] // 2], METEOR_SPEED, METEOR_BOUNCE)
@@ -79,6 +80,19 @@ class Game:
         self._render_gui()
 
     def _render_platforms(self, mouse_pos):
+        if -self.cam[1] - self.last_place > 50:
+            if random.randint(1, 3) <= 2:
+                base = [random.randint(0, self.display_size[0]), self.cam[1] - 80]
+                platform = Platform(base, [base[0] + random.randint(0, 200) - 100, base[1] + random.randint(0, 100) - 50], PLATFORM_COLOR, PLATFORM_WIDTH)
+
+                if euclid_dist((platform.end_pos[0] - platform.start_pos[0], platform.end_pos[1] - platform.start_pos[1])) > 30:
+                    platform_list = [platform.start_pos, platform.end_pos]
+                    platform_list.sort()
+                    platform.start_pos = platform_list[0]
+                    platform.end_pos = platform_list[1]
+                    self.platforms.add(platform)
+            self.last_place += 50
+
         for i, circle in sorted(enumerate(self.platform_circles), reverse=True):  # pos, radius, border, speed, color
             circle.radius += circle.speed[0]
             circle.border[0] -= circle.border[1]
