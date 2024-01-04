@@ -104,6 +104,8 @@ class Game:
             self.platform_color = PLATFORM_TONED_COLOR
             self.cam[1] += (-self.cam[1]) / 100
 
+            self.main.cut_scene()
+
     def _render_bg_effects(self):
         if random.randint(1, 60) == 1:
             self.bg_squares.add(Square([random.randint(0, self.display_size[0]), - 100 + self.cam[1]], random.randint(0, 359), random.randint(10, 30) / 20, random.randint(15, 40), random.randint(10, 30) / 500))
@@ -338,7 +340,7 @@ class Game:
 
         # score and restart animation
         if self.playing:
-            self.score_pos[0] += (6 - self.score_pos[0]) / 10
+            self.score_pos[0] += (10 - self.score_pos[0]) / 10
             self.epilogue_score_pos[1] += (-220 - self.epilogue_score_pos[1]) / 20
             self.epilogue_restart_pos[1] += (-206 - self.epilogue_restart_pos[1]) / 20
         else:
