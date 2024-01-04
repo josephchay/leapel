@@ -15,7 +15,6 @@ from scripts.configs import *
 
 
 class Game:
-
     def __init__(self, main):
         self.display = main.display
         self.gui_display = main.gui_display
@@ -36,6 +35,7 @@ class Game:
         self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
         self.last_point = [self.display_size[0] // 2, self.display_size[1]]
         self.platform_sparks = SparkGroup()
+        self.platform_circles = CircleGroup()
 
         # meteor
         self.meteor = Meteor([self.display_size[0] // 2, self.display_size[1] // 2], METEOR_SPEED, METEOR_BOUNCE)
@@ -64,6 +64,7 @@ class Game:
                 line.sort()
                 self.platforms.add(Platform(line[0], line[1], PLATFORM_COLOR, PLATFORM_WIDTH))
                 self.last_point = pos
+                self.platform_circles.add(Circle(pos, PLATFORM_WIDTH, [PLATFORM_WIDTH, 0.2], [3, 0.2], PLATFORM_COLOR))
         if event.type == KEYDOWN:
             if event.key == K_r:
                 self.reset()
@@ -78,6 +79,15 @@ class Game:
         self._render_gui()
 
     def _render_platforms(self, mouse_pos):
+        for i, circle in sorted(enumerate(self.platform_circles), reverse=True):  # pos, radius, border, speed, color
+            circle.radius += circle.speed[0]
+            circle.border[0] -= circle.border[1]
+            circle.speed[0] -= circle.speed[1]
+            if circle.border[0] < 1:
+                self.platform_circles.remove(circle)
+            else:
+                pygame.draw.circle(self.display, circle.color, [int(circle.pos[0] - self.cam[0]), int(circle.pos[1] - self.cam[1])], int(circle.radius), int(circle.border[0]))
+
         self._render_sparks(self.platform_sparks, PLATFORM_COLOR)
 
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.cam[1]], mouse_pos)
@@ -91,6 +101,8 @@ class Game:
             start = [platform.start_pos[0] - self.cam[0], platform.start_pos[1] - self.cam[1]]
             end = [platform.end_pos[0] - self.cam[0], platform.end_pos[1] - self.cam[1]]
             pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
+            pygame.draw.circle(self.display, PLATFORM_COLOR, start, 6, PLATFORM_WIDTH // 2)
+            pygame.draw.circle(self.display, PLATFORM_COLOR, end, 6, PLATFORM_WIDTH // 2)
 
             if random.randint(0, 20) == 0:
                 color = random.randint(150, 220)
@@ -157,8 +169,9 @@ class Game:
             color = (effect[2][0], effect[2][1], effect[2][2], opacity)
             alpha_line(self.display, color, effect[0][0], effect[0][1], PLATFORM_WIDTH)
 
-        if random.randint(1, 200 * (1 + len(self.lasers) * 2)) == 1:
-            self.lasers.add(Laser([random.randint(0, self.display_size[0]), random.randint(90, 120)], 20))
+        if self.score > 300:
+            if random.randint(1, 200 * (1 + len(self.lasers) * 2)) == 1:
+                self.lasers.add(Laser([random.randint(0, self.display_size[0]), random.randint(90, 120)], 20))
         for i, laser in sorted(enumerate(self.lasers), reverse=True):
             left = laser.pos[0] - laser.pos[1] // 2
             if left < 0:
@@ -269,6 +282,7 @@ class Game:
         self.meteor.velocity = [0, 0]
         self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
         self.platform_sparks.empty()
+        self.platform_circles.empty()
         self.last_point = [self.display_size[0] // 2, self.display_size[1]]
 
         self.score = 0
