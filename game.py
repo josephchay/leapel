@@ -16,9 +16,12 @@ from scripts.configs import *
 
 class Game:
     def __init__(self, main):
+        self.main = main
         self.display = main.display
         self.offset_display = main.offset_display
         self.gui_display = main.gui_display
+        self.transition = main.transition
+
         self.fx = main.fx
 
         self.display_size = self.display.get_size()
@@ -27,8 +30,8 @@ class Game:
 
         # camera
         self.cam = [0, 0]
-        self.screen_shake = 0
         self.bg_squares = SquareGroup()
+        self.screen_shake = 0
 
         # particles
         self.fx['gfx'].loaddir('particles', colorkey=ASSETS_PARTICLE_COLORKEY, sort=SORT_NATURAL)
@@ -78,6 +81,7 @@ class Game:
 
     def render(self, mouse_pos):
         self._render_camera()
+        self._render_bg_effects()
         self._render_lasers()
         self._render_meteor()
         self._render_platforms(mouse_pos)
@@ -99,8 +103,6 @@ class Game:
         else:
             self.platform_color = PLATFORM_TONED_COLOR
             self.cam[1] += (-self.cam[1]) / 100
-
-        self._render_bg_effects()
 
     def _render_bg_effects(self):
         if random.randint(1, 60) == 1:
@@ -365,4 +367,6 @@ class Game:
         self.score = 0
 
         self.cam = [0, 0]
+        self.main.transition = 40
+
         self.playing = True
