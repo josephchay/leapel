@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Score system
 
 - laser beam and its effects
-- Aded spark effects
+- Added spark effects
 
 - Scriptscene for arena display
 
@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Platform circle effects
 - Random platform spawn system
+
+- Redefined meteor bounce logic
 
 ### Changed
 - Meteor propelling logic calculation

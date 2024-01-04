@@ -106,11 +106,6 @@ class Game:
 
         pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.cam[1]], mouse_pos)
 
-        contrail = self.meteor.points_traveled[-50:]
-        if len(contrail) > 2:
-            contrail = [[v[0], v[1] - self.cam[1]] for v in contrail]
-            pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, contrail)
-
         for platform in self.platforms:
             start = [platform.start_pos[0] - self.cam[0], platform.start_pos[1] - self.cam[1]]
             end = [platform.end_pos[0] - self.cam[0], platform.end_pos[1] - self.cam[1]]
@@ -123,6 +118,15 @@ class Game:
                 self.platform_sparks.add(Spark(random.choice([platform.start_pos, platform.end_pos]), random.randint(0, 359), random.randint(7, 10) / 10, 5 * random.randint(5, 10) / 10, (color, color, color)))
 
     def _render_meteor(self):
+        self.meteor.gravity = 0.05 + self.score / 30000
+        self.meteor.terminal_velocity = 1 + self.score / 3000
+        self.meteor.bounce_strength = 1 + self.score / 30000
+
+        contrail = self.meteor.points_traveled[-50:]
+        if len(contrail) > 2:
+            contrail = [[v[0], v[1] - self.cam[1]] for v in contrail]
+            pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, contrail)
+
         self._render_sparks(self.meteor_sparks, PLATFORM_COLOR)
 
         self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.1, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
@@ -130,12 +134,15 @@ class Game:
 
         start_pos = self.meteor.pos.copy()
 
-        self.meteor.velocity[1] = min(self.meteor.speed, self.meteor.velocity[1] + 0.05)
+        self.meteor.velocity[1] = min(self.meteor.terminal_velocity, self.meteor.velocity[1] + self.meteor.gravity)
         self.meteor.pos[0] += self.meteor.velocity[0]
         self.meteor.pos[1] += self.meteor.velocity[1]
         self.meteor.velocity[1] = normalize(self.meteor.velocity[1], 0.02)
 
         self.meteor.points_traveled.append(self.meteor.pos.copy())
+
+        if self.meteor.bounce_cooldown > 0:
+            self.meteor.bounce_cooldown -= 1
 
         platform_locations_post = self.platforms.check_sides(self.meteor.pos)
         for i, side in enumerate(platform_locations):
@@ -143,16 +150,19 @@ class Game:
                 if self.platforms.sign(side) == -1:
                     if lines.intersect([start_pos, self.meteor.pos], [self.platforms[i].start_pos, self.platforms[i].end_pos]):
                         if self.display_size[0] > self.meteor.pos[0] > 0:
-                            angle = math.atan2(self.platforms[i].end_pos[1] - self.platforms[i].start_pos[1], self.platforms[i].end_pos[0] - self.platforms[i].start_pos[0])
-                            normal = angle - math.pi * 0.5
-                            bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(-self.meteor.velocity[1], -self.meteor.velocity[0])), math.degrees(normal)) % 360)
-                            self.meteor.velocity[0] = math.cos(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
-                            self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1)
-                            self.meteor.velocity[1] -= 2
+                            if self.meteor.bounce_cooldown == 0:
+                                angle = math.atan2(self.platforms[i].end_pos[1] - self.platforms[i].start_pos[1], self.platforms[i].end_pos[0] - self.platforms[i].start_pos[0])
+                                normal = angle - math.pi * 0.5
+                                bounce_angle = math.radians(angles.mirror(math.degrees(math.atan2(-self.meteor.velocity[1], -self.meteor.velocity[0])), math.degrees(normal)) % 360)
+                                self.meteor.velocity[0] = math.cos(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1) * self.meteor.bounce_strength
+                                self.meteor.velocity[1] = math.sin(bounce_angle) * (euclid_dist(self.meteor.velocity) + 1) * self.meteor.bounce_strength
+                                self.meteor.velocity[1] -= 2 * self.meteor.bounce_strength
 
-                            for j in range(random.randint(4, 6)):
-                                spark_angle = math.degrees(normal) + random.randint(0, 180) - 90
-                                self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 2 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 2 * random.randint(5, 10) / 10))
+                                for j in range(random.randint(4, 6)):
+                                    spark_angle = math.degrees(normal) + random.randint(0, 180) - 90
+                                    self.meteor_sparks.add(Spark(self.meteor.pos.copy(), spark_angle, (euclid_dist(self.meteor.velocity) + 1) / 2 * random.randint(7, 10) / 10, (euclid_dist(self.meteor.velocity) + 1) * 2 * random.randint(5, 10) / 10))
+
+                                self.meteor.bounce_cooldown = 3
 
         if self.meteor.pos[0] < 0 or self.meteor.pos[0] > self.display_size[0]:
             self.playing = False
@@ -298,6 +308,7 @@ class Game:
         self.platform_sparks.empty()
         self.platform_circles.empty()
         self.last_point = [self.display_size[0] // 2, self.display_size[1]]
+        self.last_place = 50
 
         self.score = 0
 
