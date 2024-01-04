@@ -1,3 +1,4 @@
+import random
 import sys
 import pygame
 from pygame.locals import *
@@ -19,6 +20,7 @@ class Main:
         self.display = pygame.Surface(SCRIPTSCENE_DISPLAY_SIZE)
         self.gui_display = pygame.Surface(SCRIPTSCENE_DISPLAY_SIZE)
         self.gui_display.set_colorkey((0, 0, 0))
+        self.offset_display = False
 
         self.imagery = GFX(ASSETS_BASE_PATH)
         self.fx = FXManager(self, ASSETS_BASE_PATH)
@@ -57,7 +59,12 @@ class Main:
         self.display.set_colorkey(BACKGROUND_COLOR)
         self.screen.blit(pygame.transform.scale(display_background, (display_size[0] * RENDER_SCALE_SIZE[0] + DISPLAY_CUT_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1] + DISPLAY_CUT_SIZE[0])),(DISPLAY_CUT_SIZE[0] - 40, DISPLAY_CUT_SIZE[1] - 20))
         self.screen.blit(black_surf, (0, 0))
-        self.screen.blit(pygame.transform.scale(self.display, (display_size[0] * RENDER_SCALE_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1])), DISPLAY_CUT_SIZE)
+
+        offset = [0, 0]
+        if self.offset_display:
+            offset = [random.randint(0, 20) - 10, random.randint(0, 20) - 10]
+
+        self.screen.blit(pygame.transform.scale(self.display, (display_size[0] * RENDER_SCALE_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1])), (DISPLAY_CUT_SIZE[0] + offset[0], DISPLAY_CUT_SIZE[1] + offset[1]))
         self.screen.blit(pygame.transform.scale(self.gui_display, (display_size[0] * RENDER_SCALE_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1])), DISPLAY_CUT_SIZE)
 
         self._render_scriptscene_cuts()

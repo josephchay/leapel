@@ -17,6 +17,7 @@ from scripts.configs import *
 class Game:
     def __init__(self, main):
         self.display = main.display
+        self.offset_display = main.offset_display
         self.gui_display = main.gui_display
         self.fx = main.fx
 
@@ -26,13 +27,15 @@ class Game:
 
         # camera
         self.cam = [0, 0]
+        self.screen_shake = 0
 
         # particles
         self.fx['gfx'].loaddir('particles', colorkey=ASSETS_PARTICLE_COLORKEY, sort=SORT_NATURAL)
         self.particle_imgs = self.fx['gfx'].get_group('particles', grab=GFX_GRAB_GROUP_LIST_KEYED)
 
         # platform
-        self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        self.platform_color = PLATFORM_COLOR
+        self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], self.platform_color, PLATFORM_WIDTH)])
         self.last_point = [self.display_size[0] // 2, self.display_size[1]]
         self.platform_sparks = SparkGroup()
         self.platform_circles = CircleGroup()
@@ -60,30 +63,47 @@ class Game:
     def handle_events(self, event, mouse_pos):
         if event.type == MOUSEBUTTONDOWN:
             if event.button == 1:
-                pos = [mouse_pos[0] + self.cam[0], mouse_pos[1] + self.cam[1]]
-                line = [self.last_point, pos]
-                line.sort()
-                self.platforms.add(Platform(line[0], line[1], PLATFORM_COLOR, PLATFORM_WIDTH))
-                self.last_point = pos
-                self.platform_circles.add(Circle(pos, PLATFORM_WIDTH, [PLATFORM_WIDTH, 0.2], [3, 0.2], PLATFORM_COLOR))
+                if self.playing:
+                    pos = [mouse_pos[0] + self.cam[0], mouse_pos[1] + self.cam[1]]
+                    line = [self.last_point, pos]
+                    line.sort()
+                    self.platforms.add(Platform(line[0], line[1], self.platform_color, PLATFORM_WIDTH))
+                    self.last_point = pos
+                    self.platform_circles.add(Circle(pos, PLATFORM_WIDTH, [PLATFORM_WIDTH, 0.2], [3, 0.2], self.platform_color))
         if event.type == KEYDOWN:
             if event.key == K_r:
-                self.reset()
+                if not self.playing:
+                    self.reset()
 
     def render(self, mouse_pos):
-        if self.meteor.pos[1] - self.display_size[1] / 2 < self.cam[1]:
-            self.cam[1] += (self.meteor.pos[1] - self.display_size[1] / 2 - self.cam[1]) / 10
-
+        self._render_camera()
         self._render_lasers()
         self._render_meteor()
         self._render_platforms(mouse_pos)
         self._render_gui()
 
+    def _render_camera(self):
+        if self.screen_shake > 0:
+            if not self.offset_display:
+                self.offset_display = True
+            self.screen_shake -= 1
+        else:
+            if self.offset_display:
+                self.offset_display = False
+
+        if self.playing:
+            self.platform_color = PLATFORM_COLOR
+            if self.meteor.pos[1] - self.display_size[1] / 2 < self.cam[1]:
+                self.cam[1] += (self.meteor.pos[1] - self.display_size[1] / 2 - self.cam[1]) / 10
+        else:
+            self.platform_color = PLATFORM_TONED_COLOR
+            self.cam[1] += (-self.cam[1]) / 100
+
     def _render_platforms(self, mouse_pos):
         if -self.cam[1] - self.last_place > 50:
             if random.randint(1, 3) <= 2:
                 base = [random.randint(0, self.display_size[0]), self.cam[1] - 80]
-                platform = Platform(base, [base[0] + random.randint(0, 200) - 100, base[1] + random.randint(0, 100) - 50], PLATFORM_COLOR, PLATFORM_WIDTH)
+                platform = Platform(base, [base[0] + random.randint(0, 200) - 100, base[1] + random.randint(0, 100) - 50], self.platform_color, PLATFORM_WIDTH)
 
                 if euclid_dist((platform.end_pos[0] - platform.start_pos[0], platform.end_pos[1] - platform.start_pos[1])) > 30:
                     platform_list = [platform.start_pos, platform.end_pos]
@@ -102,16 +122,17 @@ class Game:
             else:
                 pygame.draw.circle(self.display, circle.color, [int(circle.pos[0] - self.cam[0]), int(circle.pos[1] - self.cam[1])], int(circle.radius), int(circle.border[0]))
 
-        self._render_sparks(self.platform_sparks, PLATFORM_COLOR)
+        self._render_sparks(self.platform_sparks, self.platform_color)
 
-        pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.cam[1]], mouse_pos)
+        if self.playing:
+            pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.cam[1]], mouse_pos)
 
         for platform in self.platforms:
             start = [platform.start_pos[0] - self.cam[0], platform.start_pos[1] - self.cam[1]]
             end = [platform.end_pos[0] - self.cam[0], platform.end_pos[1] - self.cam[1]]
-            pygame.draw.line(self.display, PLATFORM_COLOR, start, end, PLATFORM_WIDTH)
-            pygame.draw.circle(self.display, PLATFORM_COLOR, start, 6, PLATFORM_WIDTH // 2)
-            pygame.draw.circle(self.display, PLATFORM_COLOR, end, 6, PLATFORM_WIDTH // 2)
+            pygame.draw.line(self.display, self.platform_color, start, end, PLATFORM_WIDTH)
+            pygame.draw.circle(self.display, self.platform_color, start, 6, PLATFORM_WIDTH // 2)
+            pygame.draw.circle(self.display, self.platform_color, end, 6, PLATFORM_WIDTH // 2)
 
             if random.randint(0, 20) == 0:
                 color = random.randint(150, 220)
@@ -127,7 +148,7 @@ class Game:
             contrail = [[v[0], v[1] - self.cam[1]] for v in contrail]
             pygame.draw.lines(self.display, METEOR_TRAIL_COLOR, False, contrail)
 
-        self._render_sparks(self.meteor_sparks, PLATFORM_COLOR)
+        self._render_sparks(self.meteor_sparks, self.platform_color)
 
         self.meteor_particles.add(Particle(self.meteor_particles, self.meteor.pos, [random.randint(0, 20) / 40 - 0.25, random.randint(0, 10) / 15 - 1], 0.1, random.randint(0, 30) / 10, METEOR_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
         platform_locations = self.platforms.check_sides(self.meteor.pos)
@@ -165,6 +186,11 @@ class Game:
                                 self.meteor.bounce_cooldown = 3
 
         if self.meteor.pos[0] < 0 or self.meteor.pos[0] > self.display_size[0]:
+            if self.playing:
+                self.platform_circles.add(Circle(self.meteor.pos, PLATFORM_WIDTH + 2, [PLATFORM_WIDTH + 2, 0.1], [10, 0.1], METEOR_COLOR))
+                self.platform_circles.add(Circle(self.meteor.pos, PLATFORM_WIDTH + 2, [PLATFORM_WIDTH + 2, 0.08], [8, 0.08], METEOR_COLOR))
+                self.platform_circles.add(Circle(self.meteor.pos, PLATFORM_WIDTH + 2, [PLATFORM_WIDTH + 2, 0.06], [6, 0.06], METEOR_COLOR))
+                self.screen_shake = 12
             self.playing = False
 
         for i, particle in sorted(enumerate(self.meteor_particles), reverse=True):
@@ -227,6 +253,7 @@ class Game:
                         s = random.randint(20, 50) / 10
                         particle_vel = [math.cos(math.radians(a)) * s, math.sin(math.radians(a)) * s]
                         self.laser_particles.add(Particle(self.laser_particles, self.meteor.pos, particle_vel, 0.1, random.randint(0, 20) / 10, LASER_COLOR, colorkey=ASSETS_PARTICLE_COLORKEY))
+                        self.screen_shake = 12
 
                 for j in range(300):
                     particle_pos = [0, 0]
@@ -304,7 +331,7 @@ class Game:
         self.meteor.points_traveled = []
         self.meteor.pos = [self.display_size[0] // 2, self.display_size[1] // 2]
         self.meteor.velocity = [0, 0]
-        self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], PLATFORM_COLOR, PLATFORM_WIDTH)])
+        self.platforms = PlatformGroup([Platform([0, self.display_size[1] - 1], [self.display_size[0], self.display_size[1] - 1], self.platform_color, PLATFORM_WIDTH)])
         self.platform_sparks.empty()
         self.platform_circles.empty()
         self.last_point = [self.display_size[0] // 2, self.display_size[1]]

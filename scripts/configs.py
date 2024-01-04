@@ -20,6 +20,7 @@ ENGINE_FPS = settings['game']['engine']['fps']
 
 BACKGROUND_COLOR = hex2rgb(settings['game']['doodad']['background']['color'])
 PLATFORM_COLOR = hex2rgb(settings['game']['platform']['color'])
+PLATFORM_TONED_COLOR = tone_color(PLATFORM_COLOR, -80)
 PLATFORM_WIDTH = settings['game']['platform']['width']
 PLATFORM_GUIDE_COLOR = hex2rgb(settings['game']['platform']['guide']['color'])
 PLATFORM_GUIDE_WIDTH = settings['game']['platform']['guide']['width']
