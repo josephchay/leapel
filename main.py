@@ -29,7 +29,7 @@ class Main:
 
     def run(self):
         while True:
-            self.display.fill(BACKGROUND_COLOR)
+            self.display.fill(BG_COLOR)
             self.gui_display.fill((0, 0, 0))
 
             mouse_pos = self.mouse_pos()
@@ -51,12 +51,12 @@ class Main:
         display_background = self.display.copy()
         display_background.set_alpha(20)  # bg opacity
         black_surf = pygame.Surface(self.screen.get_size())
-        black_surf.fill(BACKGROUND_COLOR)
+        black_surf.fill(BG_COLOR)
         black_surf.set_alpha(80)  # blur
 
         display_size = self.display.get_size()
 
-        self.display.set_colorkey(BACKGROUND_COLOR)
+        self.display.set_colorkey(BG_COLOR)
         self.screen.blit(pygame.transform.scale(display_background, (display_size[0] * RENDER_SCALE_SIZE[0] + DISPLAY_CUT_SIZE[0], display_size[1] * RENDER_SCALE_SIZE[1] + DISPLAY_CUT_SIZE[0])),(DISPLAY_CUT_SIZE[0] - 40, DISPLAY_CUT_SIZE[1] - 20))
         self.screen.blit(black_surf, (0, 0))
 

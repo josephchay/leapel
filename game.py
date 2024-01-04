@@ -28,6 +28,7 @@ class Game:
         # camera
         self.cam = [0, 0]
         self.screen_shake = 0
+        self.bg_squares = SquareGroup()
 
         # particles
         self.fx['gfx'].loaddir('particles', colorkey=ASSETS_PARTICLE_COLORKEY, sort=SORT_NATURAL)
@@ -54,7 +55,7 @@ class Game:
 
         # score
         self.font = Font(ASSETS_BASE_PATH + 'fonts/font.png', FONT_COLOR)
-        self.font_bg = Font(ASSETS_BASE_PATH + 'fonts/font.png', BACKGROUND_COLOR)
+        self.font_bg = Font(ASSETS_BASE_PATH + 'fonts/font.png', BG_COLOR)
         self.score = 0
         self.score_pos = [-120, 0]
         self.epilogue_score_pos = [0, -220]
@@ -99,6 +100,27 @@ class Game:
             self.platform_color = PLATFORM_TONED_COLOR
             self.cam[1] += (-self.cam[1]) / 100
 
+        self._render_bg_effects()
+
+    def _render_bg_effects(self):
+        if random.randint(1, 60) == 1:
+            self.bg_squares.add(Square([random.randint(0, self.display_size[0]), - 100 + self.cam[1]], random.randint(0, 359), random.randint(10, 30) / 20, random.randint(15, 40), random.randint(10, 30) / 500))
+        for i, square in sorted(enumerate(self.bg_squares), reverse=True):  # pos, rot, speed, size, decay
+            square.pos[1] += square.speed
+            square.rotation += square.speed * square.decay
+            square.size -= square.decay
+            points = [
+                advance(square.pos, math.degrees(square.rotation), square.size),
+                advance(square.pos, math.degrees(square.rotation) + 90, square.size),
+                advance(square.pos, math.degrees(square.rotation) + 180, square.size),
+                advance(square.pos, math.degrees(square.rotation) + 270, square.size),
+            ]
+            points = [[v[0] - self.cam[0], v[1] - self.cam[1]] for v in points]
+            if square.size < 1:
+                self.bg_squares.pop(i)
+            else:
+                pygame.draw.polygon(self.display, BG_SQUARE_COLOR, points, 2)
+
     def _render_platforms(self, mouse_pos):
         if -self.cam[1] - self.last_place > 50:
             if random.randint(1, 3) <= 2:
@@ -128,15 +150,16 @@ class Game:
             pygame.draw.line(self.display, PLATFORM_GUIDE_COLOR, [self.last_point[0], self.last_point[1] - self.cam[1]], mouse_pos)
 
         for platform in self.platforms:
-            start = [platform.start_pos[0] - self.cam[0], platform.start_pos[1] - self.cam[1]]
-            end = [platform.end_pos[0] - self.cam[0], platform.end_pos[1] - self.cam[1]]
-            pygame.draw.line(self.display, self.platform_color, start, end, PLATFORM_WIDTH)
-            pygame.draw.circle(self.display, self.platform_color, start, 6, PLATFORM_WIDTH // 2)
-            pygame.draw.circle(self.display, self.platform_color, end, 6, PLATFORM_WIDTH // 2)
+            if min(platform.start_pos[1], platform.end_pos[1]) < self.cam[1] + self.display_size[1] + 20 and max(platform.start_pos[1], platform.end_pos[1]) > self.cam[1] - 20:
+                start = [platform.start_pos[0] - self.cam[0], platform.start_pos[1] - self.cam[1]]
+                end = [platform.end_pos[0] - self.cam[0], platform.end_pos[1] - self.cam[1]]
+                pygame.draw.line(self.display, self.platform_color, start, end, PLATFORM_WIDTH)
+                pygame.draw.circle(self.display, self.platform_color, start, 6, PLATFORM_WIDTH // 2)
+                pygame.draw.circle(self.display, self.platform_color, end, 6, PLATFORM_WIDTH // 2)
 
-            if random.randint(0, 20) == 0:
-                color = random.randint(150, 220)
-                self.platform_sparks.add(Spark(random.choice([platform.start_pos, platform.end_pos]), random.randint(0, 359), random.randint(7, 10) / 10, 5 * random.randint(5, 10) / 10, (color, color, color)))
+                if random.randint(0, 20) == 0:
+                    color = random.randint(150, 220)
+                    self.platform_sparks.add(Spark(random.choice([platform.start_pos, platform.end_pos]), random.randint(0, 359), random.randint(7, 10) / 10, 5 * random.randint(5, 10) / 10, (color, color, color)))
 
     def _render_meteor(self):
         self.meteor.gravity = 0.05 + self.score / 30000
@@ -322,6 +345,8 @@ class Game:
             self.epilogue_restart_pos[1] += (214 - self.epilogue_restart_pos[1]) / 20
 
     def reset(self):
+        self.bg_squares.empty()
+
         self.lasers.empty()
         self.laser_charges = []
         self.laser_particles.empty()

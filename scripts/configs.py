@@ -18,7 +18,7 @@ FONT_COLOR = hex2rgb(settings['font']['color'])
 
 ENGINE_FPS = settings['game']['engine']['fps']
 
-BACKGROUND_COLOR = hex2rgb(settings['game']['doodad']['background']['color'])
+BG_COLOR = hex2rgb(settings['game']['doodad']['background']['color'])
 PLATFORM_COLOR = hex2rgb(settings['game']['platform']['color'])
 PLATFORM_TONED_COLOR = tone_color(PLATFORM_COLOR, -80)
 PLATFORM_WIDTH = settings['game']['platform']['width']
@@ -31,3 +31,5 @@ METEOR_BOUNCE = settings['game']['meteor']['bounce']
 METEOR_KNOCKSIDE_SPEED = settings['game']['meteor']['knockside_speed']
 LASER_COLOR = hex2rgb(settings['game']['laser']['color'])
 LASER_WIDTH = settings['game']['laser']['width']
+
+BG_SQUARE_COLOR = tone_color(BG_COLOR, 40)

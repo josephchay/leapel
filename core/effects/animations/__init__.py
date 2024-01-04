@@ -3,6 +3,7 @@
 from core.effects.animations.particle import *
 from core.effects.animations.spark import *
 from core.effects.animations.circle import *
+from core.effects.animations.square import *
 from core.effects.animations.vfx import VFX
 
 __all__ = [
@@ -12,5 +13,7 @@ __all__ = [
     'Spark',
     'CircleGroup',
     'Circle',
+    'SquareGroup',
+    'Square',
     'VFX'
 ]
