@@ -17,7 +17,6 @@ class Main:
         self.screen = pygame.display.set_mode(WINDOW_SIZE, 0, 32)
         self.screen_size = self.screen.get_size()
 
-        # the gameplay will be in scriptscene style
         self.display = pygame.Surface(DISPLAY_SIZE)
         self.gui_display = pygame.Surface(DISPLAY_SIZE)
         self.gui_display.set_colorkey((0, 0, 0))
@@ -50,6 +49,8 @@ class Main:
                     sys.exit()
 
                 self.game.handle_events(event, mouse_pos)
+
+            self.screen.fill(BG_COLOR)
 
             self._render_displays()
             pygame.display.update()
