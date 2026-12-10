@@ -1,4 +1,4 @@
-# Leapel ([DaFluffyPotato](https://dafluffypotato.com/) - Making a Game in Under 12 Hours (• ◡•))
+# Leapel ([DaFluffyPotato](https://dafluffypotato.com/) - Making a Game in Under 12 Hours (• ◡•), [Alakajam](https://alakajam.com/) 9)
 
 _Name self-given_
 
@@ -7,6 +7,8 @@ Codebase from followed coding of: https://youtube.com/playlist?list=PLX5fBCkxJmm
 ---
 
 # Trivia
+
+Propel the ball skyward by sketching conjoining lines, navigating through intricate patterns and evading obstacles.
 
 _By ChatGPT:_
 Embark on a thrilling adventure with **Leapel**. 
