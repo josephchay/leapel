@@ -1,6 +1,6 @@
 # Lynez ([DaFluffyPotato](https://dafluffypotato.com/) - Making a Game in Under 12 Hours (• ◡•), [Alakajam](https://alakajam.com/) 9)
 
-_Name self-given_
+_Code Provision_
 
 Codebase from followed coding of: https://youtube.com/playlist?list=PLX5fBCkxJmm1t8CTFIi5CPI5fKX_XSh8n&si=wrS0bb69MCko9ojz by DaFluffyPotato
 
